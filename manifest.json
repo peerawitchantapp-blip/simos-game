@@ -1,11 +1,1 @@
-{
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
-  "name": "SimOS Simulator",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "SimOS",
-  "start_url": "/",
-  "theme_color": "#ffffff"
-}
+{"name":"SimOS Simulator","short_name":"SimOS","start_url":"/simos-game/","display":"standalone","icons":[{"src":"https://placehold.co","sizes":"512x512","type":"image/png"}]}
