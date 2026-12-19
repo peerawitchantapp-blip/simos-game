@@ -1,12 +1,16 @@
 {
   "name": "SimOS Simulator",
   "short_name": "SimOS",
+  "description": "Mobile OS Simulator Game",
   "start_url": "/simos-game/",
+  "scope": "/simos-game/",
   "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#050811",
   "icons": [
     {
       "src": "icon.png",
-      "sizes": "512x512",
+      "sizes": "684x652",
       "type": "image/png"
     }
   ]
