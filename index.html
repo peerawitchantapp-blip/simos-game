@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>SimOS 150</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; min-height: 100vh; background: #070b14; color: #f8fafc; font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; }
+    button { border: none; color: #fff; font: inherit; cursor: pointer; background: #1e293b; }
+    .phone { width: min(100vw - 12px, 390px); height: min(96vh, 800px); border-radius: 34px; background: #05070c; border: 6px solid #1e293b; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .wp { background: linear-gradient(155deg, #4f46e5, #9333ea 52%, #db2777); }
+    .no-sb::-webkit-scrollbar { display: none; }
+    .hidden { display: none !important; }
+    .sb { position: relative; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 10px 18px 8px; font-size: 11px; font-weight: 600; background: rgba(0,0,0,.35); cursor: pointer; }
+    #screen { position: relative; flex: 1; overflow: hidden; }
+    .layer { position: absolute; inset: 0; }
+    #boot { z-index: 50; background: #050811; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+    #boot svg { width: 58px; height: 58px; color: #34d399; }
+    .bar-bg { width: 190px; height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #34d399; width: 0%; transition: width .25s; }
+    #lock { z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 48px 24px; text-align: center; }
+    #home { display: flex; flex-direction: column; justify-content: space-between; padding: 16px 14px 12px; }
+    #pages { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; align-items: center; }
+    .page { min-width: 100%; width: 100%; flex-shrink: 0; scroll-snap-align: center; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 6px; text-align: center; font-size: 11px; }
+    .app-btn { background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; }
+    .ico { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+    .del-x { position: absolute; top: -4px; right: 6px; width: 18px; height: 18px; border-radius: 99px; background: #e11d48; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0; }
+    #qs { position: absolute; left: 0; right: 0; top: 0; z-index: 50; background: rgba(2,6,23,.96); padding: 14px; border-radius: 0 0 24px 24px; border-bottom: 1px solid rgba(255,255,255,.15); font-size: 12px; }
+    #app { position: absolute; inset: 0; z-index: 30; background: #020617; display: flex; flex-direction: column; }
+    .app-hd { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #0f172a; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 14px; }
+    #aBody { flex: 1; overflow-y: auto; padding: 14px; font-size: 13px; }
+    .card { background: #0f172a; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .btn { padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+    .btn-green { background: #10b981; color: #020617; }
+    .btn-red { background: #dc2626; }
+    .btn-purple { background: #9333ea; }
+    #pip { position: absolute; right: 12px; bottom: 16px; z-index: 40; width: 164px; padding: 8px; border-radius: 14px; background: #0f172a; border: 1px solid #34d399; font-size: 11px; cursor: pointer; }
+    #ota { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 50; background: #1e1b4b; border: 1px solid #818cf8; border-radius: 16px; padding: 12px; font-size: 12px; }
+    .nav { background: #000; padding: 10px 36px; display: flex; justify-content: space-between; align-items: center; }
+    .home-dot { width: 32px; height: 32px; border-radius: 99px; border: 2px solid #94a3b8; background: transparent; font-size: 10px; }
+    .pin-in { width: 100%; text-align: center; padding: 10px; border-radius: 12px; background: rgba(0,0,0,.4); color: #fff; border: 1px solid rgba(255,255,255,.25); font-size: 14px; outline: none; }
+    .fp-btn { width: 58px; height: 58px; border-radius: 99px; border: 2px solid #6ee7b7; background: rgba(0,0,0,.4); font-size: 26px; }
+    .dots { display: flex; justify-content: center; gap: 10px; padding-top: 8px; }
+    .dots button { padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.2); font-size: 11px; }
+    .dock { margin-top: 10px; padding: 8px 10px; border-radius: 22px; background: rgba(255,255,255,.18); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .dock button { height: 42px; border-radius: 14px; font-size: 19px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div onclick="$('qs').classList.toggle('hidden')" class="sb">
+    <span><b id="clk">12:18</b> • <span id="osTag">SimOS 5</span></span>
+    <span>5G <span id="btIcon" style="opacity:.4">ᛒ</span> 🔋98%</span>
+  </div>
+
+  <div id="screen">
+    <div id="boot" class="layer">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 00-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 001 18h22a10.78 10.78 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>
+      <div style="font-size:26px;font-weight:700">MyOS</div>
+      <div class="bar-bg"><div id="bBar" class="bar-fill"></div></div>
+      <div id="bTxt" style="font-size:12px;color:#cbd5e1">กำลังเปิดเครื่อง... (10 วิ)</div>
+      <div style="font-size:10px;color:#94a3b8">POWERED BY SimOS</div>
+      <button onclick="finishBoot()" class="btn" style="background:transparent;text-decoration:underline;color:#94a3b8">ข้ามการรอ</button>
+    </div>
+
+    <div id="lock" class="layer wp hidden">
+      <div><div id="lClk" style="font-size:52px;font-weight:300">12:18</div><div style="font-size:12px;margin-top:4px">🔒 รหัส 252525 หรือแตะสแกนนิ้ว</div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:240px">
+        <input id="pinIn" type="password" maxlength="6" placeholder="ใส่รหัส 252525" class="pin-in" />
+        <button onclick="checkPin()" class="btn" style="width:100%;background:rgba(255,255,255,.25)">ปลดล็อค</button>
+        <div id="lMsg" style="font-size:12px;color:#fecdd3;height:16px"></div>
+        <button onclick="unlock()" class="fp-btn">🫆</button>
+      </div>
+    </div>
+
+    <div id="home" class="layer wp hidden">
+      <div style="padding:4px 8px"><div id="hClk" style="font-size:46px;font-weight:300;line-height:1.1">12:18</div><div id="hDate" style="font-size:12px;opacity:.9"></div></div>
+      <div id="pages" class="no-sb">
+        <div class="page">
+          <button class="app-btn" onclick="openApp('browser')"><div class="ico" style="background:#fff;color:#2563eb">B</div>Browser</button>
+          <button class="app-btn" onclick="openApp('socialbook')"><div class="ico" style="background:#2563eb;color:#fff">S</div>SocialBook</button>
+          <button class="app-btn" onclick="openApp('mytube')"><div class="ico" style="background:#dc2626">▶</div>MyTube</button>
+          <button class="app-btn" onclick="openApp('shortvid')"><div class="ico" style="background:#020617;border:1px solid rgba(255,255,255,.2)">♪</div>ShortVid</button>
+          <button class="app-btn" onclick="openApp('camera')"><div class="ico" style="background:#1e293b">📷</div>กล้อง</button>
+          <button class="app-btn" onclick="openApp('gallery')"><div class="ico" style="background:linear-gradient(135deg,#fbbf24,#ec4899)">🖼️</div>รูปภาพ</button>
+          <button class="app-btn" onclick="openApp('market')"><div class="ico" style="background:linear-gradient(135deg,#0ea5e9,#10b981)">▷</div>App Market</button>
+          <button class="app-btn" onclick="openApp('settings')"><div class="ico" style="background:#475569">⚙️</div>ตั้งค่า</button>
+        </div>
+        <div id="p2" class="page"></div>
+      </div>
+      <div class="dots">
+        <button onclick="$('pages').scrollTo({left:0,behavior:'smooth'})">● หน้า 1</button>
+        <button onclick="$('pages').scrollTo({left:$('pages').clientWidth,behavior:'smooth'})">● หน้า 2 (เกม)</button>
+      </div>
+      <div class="dock">
+        <button onclick="openApp('browser')" style="background:#fff;color:#2563eb">B</button>
+        <button onclick="openApp('camera')" style="background:#0f172a">📷</button>
+        <button onclick="openApp('gallery')" style="background:#f59e0b">🖼️</button>
+        <button onclick="openApp('settings')" style="background:#475569">⚙️</button>
+      </div>
+    </div>
+
+    <div id="qs" class="hidden">
+      <div class="row"><b>ศูนย์ควบคุมด่วน</b><button onclick="$('qs').classList.add('hidden')" class="btn">ปิด ⌃</button></div>
+      <div class="grid2">
+        <button onclick="btSync()" class="btn" style="background:#4f46e5;padding:10px">ᛒ บลูทูธจริง</button>
+        <button onclick="S.torch=!S.torch;this.style.background=S.torch?'#f59e0b':'#1e293b';this.style.color=S.torch?'#000':'#fff'" class="btn" style="padding:10px">⚡ ไฟฉาย</button>
+      </div>
+    </div>
+
+    <div id="app" class="hidden">
+      <div class="app-hd"><b id="aTitle">แอป</b><button onclick="closeApp()" class="btn">ปิด</button></div>
+      <div id="aBody" class="no-sb"></div>
+    </div>
+
+    <div id="pip" onclick="$('pip').classList.add('hidden');openApp('mytube')" class="hidden">
+      <div class="row"><b>▶ MyTube PiP</b><button onclick="event.stopPropagation();closeApp()" style="background:transparent;padding:0">✕</button></div>
+      <div id="pipTxt" style="color:#6ee7b7;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+    </div>
+
+    <div id="ota" class="hidden">
+      <div class="row"><b id="otaTxt">มีอัปเดตใหม่</b><button onclick="$('ota').classList.add('hidden')" style="background:transparent">✕</button></div>
+      <div class="bar-bg" style="width:100%;margin:8px 0"><div id="otaBar" class="bar-fill"></div></div>
+      <button id="otaBtn" onclick="startOta()" class="btn btn-green" style="width:100%">ดาวน์โหลดและรีสตาร์ท</button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button onclick="closeApp()" style="background:transparent;font-size:18px">◁</button>
+    <button onclick="goHome()" class="home-dot">○</button>
+    <button onclick="$('qs').classList.toggle('hidden')" style="background:transparent;font-size:16px">▢</button>
+  </div>
+</div>
+
+<input id="fIn" type="file" accept="video/*,audio/*" class="hidden" onchange="importMedia(event)" />
+<input id="wpIn" type="file" accept="image/*" class="hidden" onchange="importWp(event)" />
+
+<script>
+const $=id=>document.getElementById(id), TOTAL=512;
+const S={android:5,used:30,wrong:0,lockUntil:0,torch:false,apps:{},cur:'',media:[{t:'โนราพลัดถิ่น'},{t:'บ้านเธอบ้านฉัน'},{t:'กลับบ้าน'}],eq:{b:0,m:0,t:0},ota:false};
+let bSec=10, bT=setInterval(()=>{bSec--;$('bBar').style.width=(10-bSec)*10+'%';$('bTxt').textContent=`กำลังเปิดเครื่อง... (${Math.max(0,bSec)} วิ)`;if(bSec<=0)finishBoot();},1000);
+
+// Clock & Boot
+setInterval(()=>{const n=new Date(),t=n.toTimeString().slice(0,5);$('clk').textContent=$('lClk').textContent=$('hClk').textContent=t;$('hDate').textContent=n.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'});$('osTag').textContent='SimOS '+S.android;},1000);
+function startBoot(){clearInterval(bootT);bSec=10;$('home').classList.add('hidden');$('boot').classList.remove('hidden');bT=setInterval(()=>{bSec--;$('bBar').style.width=(10-bSec)*10+'%';$('bTxt').textContent=`กำลังเปิดเครื่อง... (${Math.max(0,bSec)} วิ)`;if(bSec<=0)finishBoot();},1000);}
+function finishBoot(){clearInterval(bT);$('boot').classList.add('hidden');$('lock').classList.remove('hidden');renderP2();}
+
+// Lock
+function checkPin(){
+  if(Date.now()<S.lockUntil)return $('lMsg').textContent='ถูกล็อค 30 วิ';
+  if($('pinIn').value==='252525')unlock();
+  else{S.wrong++;$('pinIn').value='';if(S.wrong>=5){S.lockUntil=Date.now()+3e4;S.wrong=0;$('lMsg').textContent='ผิด 5 ครั้ง ล็อค 30 วิ';}else $('lMsg').textContent=`รหัสผิด (${S.wrong}/5)`;}
+}
+function unlock(){$('lock').classList.add('hidden');$('home').classList.remove('hidden');renderP2();}
+
+// Bluetooth & Nav
+async function btSync(){$('btIcon').classList.remove('opacity-40');if(navigator.bluetooth?.requestDevice){try{await navigator.bluetooth.requestDevice({acceptAllDevices:true});}catch(e){}}}
+function goHome(){if(!$('app').classList.contains('hidden')&&$('aTitle').textContent==='MYTUBE'&&S.cur){$('pipTxt').textContent=S.cur;$('pip').classList.remove('hidden');$('app').classList.add('hidden');}else closeApp();}
+function closeApp(){$('app').classList.add('hidden');$('pip').classList.add('hidden');S.cur='';}
+
+// Apps
+function openApp(n){
+  $('qs').classList.add('hidden');$('app').classList.remove('hidden');$('aTitle').textContent=n.toUpperCase();
+  if(n==='mytube'){
+    $('pip').classList.add('hidden');
+    $('aBody').innerHTML=`<button onclick="$('fIn').click()" class="btn btn-red" style="width:100%;margin-bottom:10px;padding:10px">↑ เลือกไฟล์ MP3 / MP4</button><div id="yt" style="margin-bottom:10px"></div>`+S.media.map((m,i)=>`<div onclick="play(${i})" class="card" style="cursor:pointer">▶ ${m.t}</div>`).join('');
+  }else if(n==='market'){
+    const cat=[['bw','BlockWorld','🧱',4.8],['fps','POV Gun','🔫',6.4],['gb','PixelBox','👾',2.2]];
+    $('aBody').innerHTML=`<div class="card row"><span>พื้นที่ใช้จริง</span><b style="color:#34d399">${S.used.toFixed(1)} / ${TOTAL} GB</b></div>`+cat.map(([k,nm,ic,sz])=>`<div class="card row"><span>${ic} ${nm} (${sz} GB)</span><button onclick="install('${k}','${nm}','${ic}',${sz})" class="btn ${S.apps[k]?'':'btn-green'}">${S.apps[k]?'ติดตั้งแล้ว':'โหลด'}</button></div>`).join('');
+  }else if(n==='settings'){
+    $('aBody').innerHTML=`<div class="card"><b>สเปคเครื่อง</b><div style="margin-top:4px;color:#cbd5e1">Snapdragon 8 Gen 4 • RAM 12GB • ${S.used.toFixed(1)}/${TOTAL}GB</div><div style="color:#38bdf8;margin-top:4px">MyOS ${S.android} / SimOS ${S.android}</div></div>
+    <div class="card row"><b>🖼️ วอลเปเปอร์</b><button onclick="$('wpIn').click()" class="btn btn-purple">เลือกรูป</button></div>
+    <div class="card"><b>EQ เสียง (0 dB)</b><div style="margin-top:6px">เบส <input type="range" min="-6" max="6" value="${S.eq.b}" oninput="S.eq.b=+this.value"></div><div>กลาง <input type="range" min="-6" max="6" value="${S.eq.m}" oninput="S.eq.m=+this.value"></div><div>แหลม <input type="range" min="-6" max="6" value="${S.eq.t}" oninput="S.eq.t=+this.value"></div></div>`;
+  }else{$('aBody').innerHTML=`<div class="card" style="text-align:center;padding:24px">เปิดแอป <b>${n}</b> แล้ว</div>`;}
+}
+
+// Media, Wallpaper & App Market
+function importMedia(e){const f=e.target.files?.[0];if(!f)return;S.media.unshift({t:f.name,u:URL.createObjectURL(f),v:f.type.startsWith('video')});openApp('mytube');play(0);}
+function importWp(e){const f=e.target.files?.[0];if(!f)return;const u=URL.createObjectURL(f);['lock','home'].forEach(i=>{$(i).style.backgroundImage=`url("${u}")`;$(i).style.backgroundSize='cover';$(i).style.backgroundPosition='center';});}
+function play(i){const m=S.media[i];S.cur=m.t;$('yt').innerHTML=m.u?(m.v?`<video src="${m.u}" controls autoplay style="width:100%;height:220px;border-radius:12px;background:#000"></video>`:`<audio src="${m.u}" controls autoplay style="width:100%"></audio>`):`<div class="card" style="color:#6ee7b7">♪ กำลังเล่น: ${m.t}</div>`;}
+function install(k,nm,ic,sz){if(S.apps[k])return;S.used=Math.min(TOTAL,+(S.used+sz).toFixed(1));S.apps[k]={nm,ic,sz};renderP2();openApp('market');}
+function uninstall(k){S.used=Math.max(30,+(S.used-S.apps[k].sz).toFixed(1));delete S.apps[k];renderP2();}
+function renderP2(){$('p2').innerHTML=Object.entries(S.apps).map(([k,a])=>`<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px"><button onclick="uninstall('${k}')" class="del-x">✕</button><div class="ico" style="background:#0f172a;border:1px solid rgba(255,255,255,.15)">${a.ic}</div><span>${a.nm}</span></div>`).join('');}
+
+// OTA Update ทุก 1 นาที
+setInterval(()=>{if(!$('home').classList.contains('hidden')&&!S.ota){S.ota=true;$('otaTxt').textContent=`มีอัปเดต MyOS ${S.android+1} / SimOS ${S.android+1}`;$('otaBar').style.width='0%';$('otaBtn').disabled=false;$('ota').classList.remove('hidden');}},60000);
+function startOta(){let p=0;$('otaBtn').disabled=true;const t=setInterval(()=>{p+=25;$('otaBar').style.width=p+'%';if(p>=100){clearInterval(t);S.android++;S.used=Math.min(TOTAL,+(S.used+1).toFixed(1));S.ota=false;$('ota').classList.add('hidden');startBoot();}},400);}
+</script>
+</body>
+</html>
